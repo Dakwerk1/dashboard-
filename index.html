@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Veltro Solutions — Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0c14;--bg2:#111420;--bg3:#1a1d2e;--bg4:#1e2235;
+  --gold:#c9a84c;--gold2:#e8c96d;--gold3:rgba(201,168,76,.12);
+  --white:#f0eeea;--gray:#8a8fa8;--border:#1e2235;
+  --red:#e05252;--green:#4caf7d;--blue:#5b8ef0;
+  --font:'Plus Jakarta Sans',sans-serif;
+}
+html,body{height:100%;font-family:var(--font);background:var(--bg);color:var(--white);font-size:14px;line-height:1.5}
+a{color:inherit;text-decoration:none}
+button{font-family:var(--font);cursor:pointer}
+input,select,textarea{font-family:var(--font)}
+
+/* LAYOUT */
+.app{display:flex;height:100vh;overflow:hidden}
+.sidebar{width:220px;flex-shrink:0;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow-y:auto}
+.main{flex:1;overflow-y:auto;background:var(--bg)}
+
+/* SIDEBAR */
+.sidebar-logo{padding:20px 18px 16px;border-bottom:1px solid var(--border)}
+.sidebar-logo span{font-size:17px;font-weight:800;color:var(--white)}
+.sidebar-logo span b{color:var(--gold)}
+.sidebar-logo small{display:block;font-size:11px;color:var(--gray);margin-top:2px}
+.nav-section{padding:12px 0}
+.nav-label{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gray);padding:6px 18px 4px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 18px;font-size:13px;font-weight:500;color:var(--gray);cursor:pointer;transition:all .15s;border-left:2px solid transparent}
+.nav-item:hover{color:var(--white);background:var(--bg3)}
+.nav-item.active{color:var(--gold);border-left-color:var(--gold);background:var(--gold3)}
+.nav-item svg{width:16px;height:16px;flex-shrink:0}
+.sidebar-footer{margin-top:auto;padding:16px 18px;border-top:1px solid var(--border);font-size:12px;color:var(--gray)}
+.sidebar-footer strong{color:var(--white);display:block;margin-bottom:2px}
+
+/* MAIN */
+.page{display:none;padding:28px 32px;min-height:100%}
+.page.active{display:block}
+.page-header{margin-bottom:24px}
+.page-title{font-size:22px;font-weight:800;color:var(--white);margin-bottom:4px}
+.page-sub{font-size:13px;color:var(--gray)}
+
+/* CARDS */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:20px}
+.card-title{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-bottom:14px}
+.card-gold{border-color:rgba(201,168,76,.3)}
+.card-gold::before{content:'';display:block;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:-20px -20px 18px}
+
+/* METRICS ROW */
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.metric{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px}
+.metric-val{font-size:24px;font-weight:800;color:var(--white);line-height:1}
+.metric-lbl{font-size:11px;color:var(--gray);margin-top:4px}
+.metric-delta{font-size:11px;margin-top:6px;font-weight:600}
+.up{color:var(--green)}.down{color:var(--red)}
+
+/* GRID */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:16px}
+
+/* TABLE */
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gray);padding:8px 12px;border-bottom:1px solid var(--border);text-align:left}
+.tbl td{padding:10px 12px;border-bottom:1px solid var(--border);font-size:13px;color:var(--white);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:var(--bg3)}
+.tbl-wrap{overflow-x:auto}
+
+/* BADGES */
+.badge{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:100px}
+.badge-green{background:#1a3d2b;color:#4caf7d}
+.badge-amber{background:#2e2008;color:#c9a84c}
+.badge-red{background:#2d1515;color:#e05252}
+.badge-blue{background:#142040;color:#5b8ef0}
+.badge-gray{background:var(--bg3);color:var(--gray)}
+
+/* FORM */
+.form-row{margin-bottom:12px}
+.form-row label{display:block;font-size:12px;font-weight:600;color:var(--gray);margin-bottom:5px}
+.form-row input,.form-row select,.form-row textarea{
+  width:100%;background:var(--bg);border:1px solid var(--border);border-radius:8px;
+  padding:9px 12px;font-size:13px;color:var(--white);outline:none;transition:border-color .18s;
+  -webkit-appearance:none;appearance:none;
+}
+.form-row textarea{resize:vertical;min-height:80px}
+.form-row input:focus,.form-row select:focus,.form-row textarea:focus{border-color:var(--gold)}
+.form-row select option{background:var(--bg2)}
+.form-row input::placeholder,.form-row textarea::placeholder{color:#3a3f55}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:8px;font-size:13px;font-weight:600;border:none;transition:all .18s;cursor:pointer}
+.btn-gold{background:var(--gold);color:#0a0c14}
+.btn-gold:hover{opacity:.88}
+.btn-ghost{background:transparent;color:var(--gray);border:1px solid var(--border)}
+.btn-ghost:hover{background:var(--bg3);color:var(--white)}
+.btn-red{background:#2d1515;color:var(--red);border:1px solid #4a1a1a}
+.btn-red:hover{background:#3d1a1a}
+.btn-sm{padding:5px 12px;font-size:12px}
+
+/* PROGRESS BAR */
+.progress{height:5px;background:var(--bg4);border-radius:3px;overflow:hidden;margin-top:8px}
+.progress-fill{height:100%;background:var(--gold);border-radius:3px;transition:width .3s}
+
+/* DIVIDER */
+.divider{height:1px;background:var(--border);margin:16px 0}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:1000;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:28px;width:100%;max-width:520px;max-height:90vh;overflow-y:auto}
+.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.modal-title{font-size:16px;font-weight:700;color:var(--white)}
+.modal-close{background:none;border:none;color:var(--gray);font-size:20px;cursor:pointer;padding:0;line-height:1}
+.modal-close:hover{color:var(--white)}
+.modal-footer{display:flex;gap:8px;justify-content:flex-end;margin-top:20px}
+
+/* TABS */
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--border);margin-bottom:20px}
+.tab{padding:9px 16px;font-size:13px;font-weight:500;color:var(--gray);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .15s}
+.tab:hover{color:var(--white)}
+.tab.active{color:var(--gold);border-bottom-color:var(--gold)}
+
+/* EMPTY STATE */
+.empty{text-align:center;padding:40px 20px;color:var(--gray)}
+.empty-icon{font-size:32px;margin-bottom:10px;opacity:.4}
+.empty-text{font-size:13px}
+
+/* PIPELINE */
+.pipeline{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.pipe-col{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:12px}
+.pipe-col-header{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gray);margin-bottom:10px;display:flex;align-items:center;justify-content:space-between}
+.pipe-count{background:var(--bg3);color:var(--white);font-size:11px;padding:1px 7px;border-radius:100px}
+.pipe-card{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px;margin-bottom:8px;cursor:pointer;transition:border-color .15s}
+.pipe-card:hover{border-color:var(--gold)}
+.pipe-card-name{font-size:13px;font-weight:600;color:var(--white);margin-bottom:3px}
+.pipe-card-meta{font-size:11px;color:var(--gray)}
+.pipe-card-val{font-size:12px;font-weight:700;color:var(--gold);margin-top:4px}
+
+/* NOTIFICATION */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--bg2);border:1px solid var(--border);border-left:3px solid var(--gold);border-radius:10px;padding:12px 16px;font-size:13px;color:var(--white);z-index:9999;transform:translateY(100px);opacity:0;transition:all .3s}
+.toast.show{transform:translateY(0);opacity:1}
+
+/* PASSWORD SCREEN */
+.pw-screen{position:fixed;inset:0;background:#0a0c14;z-index:9999;display:flex;align-items:center;justify-content:center}
+.pw-box{background:#111420;border:1px solid #1e2235;border-radius:16px;padding:40px 36px;width:100%;max-width:380px;text-align:center}
+.pw-logo{font-size:22px;font-weight:800;color:#f0eeea;margin-bottom:4px}
+.pw-logo b{color:#c9a84c}
+.pw-sub{font-size:13px;color:#8a8fa8;margin-bottom:28px}
+.pw-input-wrap{position:relative;margin-bottom:12px}
+.pw-input-wrap input{width:100%;background:#0a0c14;border:1.5px solid #1e2235;border-radius:9px;padding:12px 16px;font-size:15px;color:#f0eeea;outline:none;font-family:inherit;text-align:center;letter-spacing:.05em}
+.pw-input-wrap input:focus{border-color:#c9a84c}
+.pw-btn{width:100%;background:#c9a84c;color:#0a0c14;border:none;border-radius:9px;padding:13px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;transition:opacity .18s}
+.pw-btn:hover{opacity:.88}
+.pw-error{color:#e05252;font-size:13px;margin-top:8px;display:none}
+.pw-hint{font-size:12px;color:#3a3f55;margin-top:16px}
+/* SCROLLBAR */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  .sidebar{display:none}
+  .page{padding:16px}
+  .metrics{grid-template-columns:repeat(2,1fr)}
+  .grid2,.grid3{grid-template-columns:1fr}
+  .pipeline{grid-template-columns:1fr 1fr}
+  .form-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div id="pw-screen" class="pw-screen">
+<div class="pw-box">
+<div class="pw-logo">veltro <b>solutions</b></div>
+<div class="pw-sub">Bedrijfsdashboard — Alleen voor teamleden</div>
+<div class="pw-input-wrap"><input type="password" id="pw-input" placeholder="Voer wachtwoord in" autofocus></div>
+<button class="pw-btn" onclick="login()">Inloggen</button>
+<div class="pw-error" id="pw-error">Onjuist wachtwoord</div>
+<div class="pw-hint">Alleen toegankelijk voor Veltro Solutions team</div>
+</div>
+</div>
+<div id="app-wrap" class="app" style="display:none">
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sidebar-logo">
+    <span>veltro <b>solutions</b></span>
+    <small>Bedrijfsdashboard</small>
+  </div>
+  <nav class="nav-section">
+    <div class="nav-label">Overzicht</div>
+    <div class="nav-item active" onclick="nav('dashboard')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      Dashboard
+    </div>
+  </nav>
+  <nav class="nav-section">
+    <div class="nav-label">Sales</div>
+    <div class="nav-item" onclick="nav('leads')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+      Leads & Pipeline
+    </div>
+    <div class="nav-item" onclick="nav('klanten')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      Klanten
+    </div>
+  </nav>
+  <nav class="nav-section">
+    <div class="nav-label">Financiën</div>
+    <div class="nav-item" onclick="nav('financien')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+      Omzet & Kosten
+    </div>
+  </nav>
+  <nav class="nav-section">
+    <div class="nav-label">Operatie</div>
+    <div class="nav-item" onclick="nav('planning')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      Planning & Taken
+    </div>
+    <div class="nav-item" onclick="nav('docs')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      Documenten
+    </div>
+  </nav>
+  <div class="sidebar-footer" style="padding-bottom:12px">
+    <strong id="sidebar-mrr">MRR: €0</strong>
+    <span id="sidebar-klanten">0 actieve klanten</span>
+    <button class="btn btn-ghost btn-sm" onclick="logout()" style="margin-top:12px;width:100%;font-size:12px">Uitloggen</button>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+<!-- DASHBOARD -->
+<div class="page active" id="page-dashboard">
+  <div class="page-header">
+    <div class="page-title">Dashboard</div>
+    <div class="page-sub" id="dash-date"></div>
+  </div>
+  <div class="metrics" id="dash-metrics"></div>
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title">Pipeline overzicht</div>
+      <div id="dash-pipeline"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Recente activiteit</div>
+      <div id="dash-activiteit"></div>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title">Omzet deze maand</div>
+      <div id="dash-omzet-maand"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Weekdoel voortgang</div>
+      <div id="dash-weekdoel"></div>
+    </div>
+  </div>
+</div>
+
+<!-- LEADS -->
+<div class="page" id="page-leads">
+  <div class="page-header" style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px">
+    <div>
+      <div class="page-title">Leads & Pipeline</div>
+      <div class="page-sub">Bijhouden van alle verkoopkansen</div>
+    </div>
+    <button class="btn btn-gold" onclick="openModal('lead')">+ Nieuwe lead</button>
+  </div>
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab(this,'pipeline-view')">Pipeline</div>
+    <div class="tab" onclick="switchTab(this,'lijst-view')">Lijst</div>
+  </div>
+  <div id="pipeline-view">
+    <div class="pipeline" id="pipeline-board"></div>
+  </div>
+  <div id="lijst-view" style="display:none">
+    <div class="card"><div class="tbl-wrap"><table class="tbl" id="leads-tbl"><thead><tr><th>Naam</th><th>Bedrijf</th><th>Branche</th><th>Status</th><th>Waarde</th><th>Datum</th><th></th></tr></thead><tbody id="leads-tbody"></tbody></table></div></div>
+  </div>
+</div>
+
+<!-- KLANTEN -->
+<div class="page" id="page-klanten">
+  <div class="page-header" style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px">
+    <div>
+      <div class="page-title">Klanten</div>
+      <div class="page-sub">Actieve klanten en MRR</div>
+    </div>
+    <button class="btn btn-gold" onclick="openModal('klant')">+ Nieuwe klant</button>
+  </div>
+  <div class="metrics" id="klant-metrics"></div>
+  <div class="card">
+    <div class="tbl-wrap">
+      <table class="tbl" id="klanten-tbl">
+        <thead><tr><th>Bedrijf</th><th>Branche</th><th>Pakket</th><th>MRR</th><th>Status site</th><th>Datum</th><th>Review</th><th></th></tr></thead>
+        <tbody id="klanten-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- FINANCIEN -->
+<div class="page" id="page-financien">
+  <div class="page-header" style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px">
+    <div>
+      <div class="page-title">Omzet & Kosten</div>
+      <div class="page-sub">Financieel overzicht</div>
+    </div>
+    <button class="btn btn-gold" onclick="openModal('transactie')">+ Transactie</button>
+  </div>
+  <div class="metrics" id="fin-metrics"></div>
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title">Omzet per maand</div>
+      <div id="omzet-chart"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Kosten breakdown</div>
+      <div id="kosten-breakdown"></div>
+    </div>
+  </div>
+  <div class="grid3" style="margin-bottom:16px">
+    <div class="card">
+      <div class="card-title">Meta Ads spend</div>
+      <div id="ads-spend"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Domeinen & hosting</div>
+      <div id="domein-kosten"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Kosten per klant</div>
+      <div id="kosten-per-klant"></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <div class="card-title">Transacties</div>
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead><tr><th>Datum</th><th>Omschrijving</th><th>Klant</th><th>Categorie</th><th>Type</th><th>Bedrag</th><th></th></tr></thead>
+        <tbody id="trans-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- PLANNING -->
+<div class="page" id="page-planning">
+  <div class="page-header" style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px">
+    <div>
+      <div class="page-title">Planning & Taken</div>
+      <div class="page-sub">Dagelijkse focus en voortgang</div>
+    </div>
+    <button class="btn btn-gold" onclick="openModal('taak')">+ Nieuwe taak</button>
+  </div>
+  <div class="grid2">
+    <div>
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-title">Vandaag</div>
+        <div id="taken-vandaag"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Deze week</div>
+        <div id="taken-week"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-title">Weekdoel tracker</div>
+        <div id="weekdoel-tracker"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Bel log vandaag</div>
+        <div id="bel-log"></div>
+        <button class="btn btn-ghost btn-sm" style="margin-top:10px;width:100%" onclick="openModal('bel')">+ Bel registreren</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DOCS -->
+<div class="page" id="page-docs">
+  <div class="page-header" style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px">
+    <div>
+      <div class="page-title">Documenten & Processen</div>
+      <div class="page-sub">Scripts, processen en bedrijfsdocumentatie</div>
+    </div>
+    <button class="btn btn-gold" onclick="openModal('doc')">+ Document</button>
+  </div>
+  <div class="grid3" id="docs-grid"></div>
+</div>
+
+</div><!-- /main -->
+</div><!-- /app -->
+</div><!-- /app-wrap -->
+
+<!-- MODALS -->
+<div class="modal-overlay" id="modal-lead">
+  <div class="modal">
+    <div class="modal-header"><span class="modal-title">Nieuwe lead</span><button class="modal-close" onclick="closeModal('lead')">×</button></div>
+    <div class="form-grid">
+      <div class="form-row"><label>Naam</label><input id="l-naam" placeholder="Jan de Vries"></div>
+      <div class="form-row"><label>Bedrijfsnaam</label><input id="l-bedrijf" placeholder="Kapsalon De Vries"></div>
+    </div>
+    <div class="form-grid">
+      <div class="form-row"><label>Branche</label>
+        <select id="l-branche"><option value="">Kies...</option><option>Kapper</option><option>Timmerman</option><option>Nagelsalon</option><option>Schilder</option><option>Schoonheidsspecialist</option><option>Anders</option></select>
+      </div>
+      <div class="form-row"><label>Telefoon</label><input id="l-tel" placeholder="06-12345678"></div>
+    </div>
+    <div class="form-grid">
+      <div class="form-row"><label>Status</label>
+        <select id="l-status"><option value="Nieuw">Nieuw</option><option value="Contact">Contact gelegd</option><option value="Mockup">Mockup gestuurd</option><option value="Call">Call gepland</option><option value="Gewonnen">Gewonnen</option><option value="Verloren">Verloren</option></select>
+      </div>
+      <div class="form-row"><label>Waarde (€)</label><input id="l-waarde" type="number" placeholder="497"></div>
+    </div>
+    <div class="form-row"><label>Bron</label>
+      <select id="l-bron"><option value="Meta Ads">Meta Ads</option><option value="Koud bellen">Koud bellen</option><option value="Instagram DM">Instagram DM</option><option value="Doorverwijzing">Doorverwijzing</option><option value="Anders">Anders</option></select>
+    </div>
+    <div class="form-row"><label>Notitie</label><textarea id="l-notitie" placeholder="Extra info..."></textarea></div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('lead')">Annuleren</button><button class="btn btn-gold" onclick="saveLead()">Opslaan</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-klant">
+  <div class="modal">
+    <div class="modal-header"><span class="modal-title">Nieuwe klant</span><button class="modal-close" onclick="closeModal('klant')">×</button></div>
+    <div class="form-grid">
+      <div class="form-row"><label>Bedrijfsnaam</label><input id="k-bedrijf" placeholder="Kapsalon De Vries"></div>
+      <div class="form-row"><label>Contactpersoon</label><input id="k-contact" placeholder="Jan de Vries"></div>
+    </div>
+    <div class="form-grid">
+      <div class="form-row"><label>Branche</label>
+        <select id="k-branche"><option value="">Kies...</option><option>Kapper</option><option>Timmerman</option><option>Nagelsalon</option><option>Schilder</option><option>Schoonheidsspecialist</option><option>Anders</option></select>
+      </div>
+      <div class="form-row"><label>Pakket</label>
+        <select id="k-pakket"><option value="Start €297">Start €297</option><option value="Groei €497">Groei €497</option><option value="Pro €797">Pro €797</option></select>
+      </div>
+    </div>
+    <div class="form-grid">
+      <div class="form-row"><label>MRR hosting (€/maand)</label><input id="k-mrr" type="number" placeholder="49"></div>
+      <div class="form-row"><label>Status site</label>
+        <select id="k-status"><option value="In bouw">In bouw</option><option value="Live">Live</option><option value="Revisie">Revisie</option></select>
+      </div>
+    </div>
+    <div class="form-grid">
+      <div class="form-row"><label>Website URL</label><input id="k-url" placeholder="https://..."></div>
+      <div class="form-row"><label>Review ontvangen</label>
+        <select id="k-review"><option value="Nee">Nee</option><option value="Ja">Ja</option></select>
+      </div>
+    </div>
+    <div class="form-row"><label>Notitie</label><textarea id="k-notitie" placeholder="Extra info..."></textarea></div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('klant')">Annuleren</button><button class="btn btn-gold" onclick="saveKlant()">Opslaan</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-transactie">
+  <div class="modal">
+    <div class="modal-header"><span class="modal-title">Transactie toevoegen</span><button class="modal-close" onclick="closeModal('transactie')">×</button></div>
+    <div class="form-grid">
+      <div class="form-row"><label>Datum</label><input id="t-datum" type="date"></div>
+      <div class="form-row"><label>Bedrag (€)</label><input id="t-bedrag" type="number" placeholder="497" step="0.01"></div>
+    </div>
+    <div class="form-grid">
+      <div class="form-row"><label>Type</label>
+        <select id="t-type" onchange="toggleKlantVeld()">
+          <option value="Inkomst">Inkomst</option>
+          <option value="Uitgave">Uitgave</option>
+        </select>
+      </div>
+      <div class="form-row"><label>Categorie</label>
+        <select id="t-cat" onchange="toggleKlantVeld()">
+          <optgroup label="Inkomsten">
+            <option value="Website bouw">Website bouw</option>
+            <option value="Hosting MRR">Hosting MRR</option>
+            <option value="SEO pakket">SEO pakket</option>
+            <option value="Aanbetaling 50%">Aanbetaling 50%</option>
+            <option value="Restbetaling 50%">Restbetaling 50%</option>
+          </optgroup>
+          <optgroup label="Vaste kosten">
+            <option value="Meta Ads">Meta Ads</option>
+            <option value="Domein">Domein</option>
+            <option value="Hosting klant">Hosting klant</option>
+            <option value="Tools/Software">Tools/Software</option>
+            <option value="Outscraper">Outscraper</option>
+            <option value="Canva">Canva</option>
+          </optgroup>
+          <optgroup label="Variabele kosten">
+            <option value="Freelancer/Loon">Freelancer/Loon</option>
+            <option value="Zakelijk rijden">Zakelijk rijden</option>
+            <option value="Anders">Anders</option>
+          </optgroup>
+        </select>
+      </div>
+    </div>
+    <div class="form-row" id="t-klant-row">
+      <label>Gekoppelde klant <span style="color:var(--gray);font-weight:400">(optioneel)</span></label>
+      <select id="t-klant">
+        <option value="">— Geen klant koppelen —</option>
+      </select>
+    </div>
+    <div class="form-row"><label>Omschrijving</label><input id="t-omschrijving" placeholder="Bijv. Domein veltro-solutions.nl — €12/jaar"></div>
+    <div class="form-row"><label>Notitie <span style="color:var(--gray);font-weight:400">(optioneel)</span></label><textarea id="t-notitie" placeholder="Extra info, factuurnum..." style="min-height:60px"></textarea></div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('transactie')">Annuleren</button><button class="btn btn-gold" onclick="saveTransactie()">Opslaan</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-taak">
+  <div class="modal">
+    <div class="modal-header"><span class="modal-title">Nieuwe taak</span><button class="modal-close" onclick="closeModal('taak')">×</button></div>
+    <div class="form-row"><label>Taak</label><input id="ta-taak" placeholder="Bijv. 40 bedrijven bellen"></div>
+    <div class="form-grid">
+      <div class="form-row"><label>Wanneer</label>
+        <select id="ta-wanneer"><option value="Vandaag">Vandaag</option><option value="Deze week">Deze week</option><option value="Later">Later</option></select>
+      </div>
+      <div class="form-row"><label>Prioriteit</label>
+        <select id="ta-prio"><option value="Hoog">Hoog</option><option value="Normaal">Normaal</option><option value="Laag">Laag</option></select>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('taak')">Annuleren</button><button class="btn btn-gold" onclick="saveTaak()">Opslaan</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-bel">
+  <div class="modal">
+    <div class="modal-header"><span class="modal-title">Bel registreren</span><button class="modal-close" onclick="closeModal('bel')">×</button></div>
+    <div class="form-grid">
+      <div class="form-row"><label>Bedrijf</label><input id="b-bedrijf" placeholder="Kapsalon..."></div>
+      <div class="form-row"><label>Resultaat</label>
+        <select id="b-resultaat"><option value="Niet opgenomen">Niet opgenomen</option><option value="Niet geïnteresseerd">Niet geïnteresseerd</option><option value="Terugbellen">Terugbellen</option><option value="Mockup sturen">Mockup sturen</option><option value="Call gepland">Call gepland</option><option value="Deal gesloten">Deal gesloten</option></select>
+      </div>
+    </div>
+    <div class="form-row"><label>Notitie</label><textarea id="b-notitie" placeholder="Wat zeiden ze..."></textarea></div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('bel')">Annuleren</button><button class="btn btn-gold" onclick="saveBel()">Opslaan</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-doc">
+  <div class="modal">
+    <div class="modal-header"><span class="modal-title">Document toevoegen</span><button class="modal-close" onclick="closeModal('doc')">×</button></div>
+    <div class="form-row"><label>Titel</label><input id="d-titel" placeholder="Bijv. Belscript kappers"></div>
+    <div class="form-row"><label>Categorie</label>
+      <select id="d-cat"><option value="Script">Script</option><option value="Proces">Proces</option><option value="Template">Template</option><option value="Financieel">Financieel</option><option value="Anders">Anders</option></select>
+    </div>
+    <div class="form-row"><label>Inhoud</label><textarea id="d-inhoud" style="min-height:150px" placeholder="Schrijf hier je document..."></textarea></div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('doc')">Annuleren</button><button class="btn btn-gold" onclick="saveDoc()">Opslaan</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// STORAGE
+var DATA = {
+  leads:[],klanten:[],transacties:[],taken:[],bellen:[],docs:[],
+  weekdoel:{deals:0,doel:11,omzet:0}
+};
+
+function load(){
+  try{var s=localStorage.getItem('veltro_data');if(s)DATA=JSON.parse(s)}catch(e){}
+}
+function save(){
+  try{localStorage.setItem('veltro_data',JSON.stringify(DATA))}catch(e){}
+}
+load();
+
+// Seed default docs
+if(DATA.docs.length===0){
+  DATA.docs=[
+    {id:1,titel:'Belscript — kappers',cat:'Script',inhoud:'Hoi, ik ben Daan van Veltro Solutions. Ik zie dat jouw kapsalon nog geen website heeft. Wij bouwen professionele websites voor kappers voor slechts €497. Mag ik je gratis een voorbeeld sturen via WhatsApp?',datum:vandaag()},
+    {id:2,titel:'Onboarding proces',cat:'Proces',inhoud:'1. Lead binnengehaald via WhatsApp\n2. Mockup maken binnen 1 werkdag\n3. Call plannen via Calendly\n4. Akkoord + 50% aanbetaling\n5. Site bouwen (5-7 werkdagen)\n6. Review oplevering + restbetaling\n7. Hosting MRR activeren',datum:vandaag()},
+    {id:3,titel:'Prijslijst 2026',cat:'Financieel',inhoud:'Start: €297 — 1 pagina, contactformulier, Google Maps, WhatsApp, hosting\nGroei: €497 — 3 pagina\'s, SEO, Google Bedrijfsprofiel, hosting\nPro: €797 — 5 pagina\'s, alles + afsprakensysteem\n\nHosting: €29-49/maand\nSEO pakket: €99/maand\n\nBetaling: 50% vooraf, 50% bij oplevering',datum:vandaag()}
+  ];
+  save();
+}
+
+// UTILS
+function vandaag(){return new Date().toISOString().split('T')[0]}
+function formatDatum(d){if(!d)return'-';var dt=new Date(d);return dt.toLocaleDateString('nl-NL',{day:'numeric',month:'short'})}
+function formatEur(n){return'€'+Number(n||0).toLocaleString('nl-NL')}
+function uid(){return Date.now()+'_'+Math.random().toString(36).slice(2,7)}
+function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500)}
+
+// NAV
+function nav(page){
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  document.getElementById('page-'+page).classList.add('active');
+  render(page);
+}
+
+// MODALS
+function openModal(name){
+  if(name==='transactie'){
+    document.getElementById('t-datum').value=vandaag();
+    vulKlantDropdown();
+    toggleKlantVeld();
+  }
+  document.getElementById('modal-'+name).classList.add('open');
+}
+function closeModal(name){document.getElementById('modal-'+name).classList.remove('open')}
+
+// TABS
+function switchTab(el,showId){
+  el.closest('.tabs').querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  var parent=el.closest('.page');
+  parent.querySelectorAll('[id$="-view"]').forEach(v=>v.style.display='none');
+  var target=document.getElementById(showId);
+  if(target)target.style.display='block';
+  if(showId==='lijst-view')renderLeadsLijst();
+  if(showId==='pipeline-view')renderPipeline();
+}
+
+// SAVE FUNCTIONS
+function saveLead(){
+  var naam=document.getElementById('l-naam').value.trim();
+  var bedrijf=document.getElementById('l-bedrijf').value.trim();
+  if(!naam&&!bedrijf){alert('Vul naam of bedrijf in');return}
+  DATA.leads.push({
+    id:uid(),naam,bedrijf,
+    branche:document.getElementById('l-branche').value,
+    tel:document.getElementById('l-tel').value,
+    status:document.getElementById('l-status').value,
+    waarde:Number(document.getElementById('l-waarde').value)||497,
+    bron:document.getElementById('l-bron').value,
+    notitie:document.getElementById('l-notitie').value,
+    datum:vandaag()
+  });
+  save();closeModal('lead');toast('Lead opgeslagen');
+  ['l-naam','l-bedrijf','l-tel','l-notitie'].forEach(id=>document.getElementById(id).value='');
+  renderPipeline();renderLeadsLijst();renderDashboard();
+}
+
+function saveKlant(){
+  var bedrijf=document.getElementById('k-bedrijf').value.trim();
+  if(!bedrijf){alert('Vul bedrijfsnaam in');return}
+  DATA.klanten.push({
+    id:uid(),bedrijf,
+    contact:document.getElementById('k-contact').value,
+    branche:document.getElementById('k-branche').value,
+    pakket:document.getElementById('k-pakket').value,
+    mrr:Number(document.getElementById('k-mrr').value)||0,
+    status:document.getElementById('k-status').value,
+    url:document.getElementById('k-url').value,
+    review:document.getElementById('k-review').value,
+    notitie:document.getElementById('k-notitie').value,
+    datum:vandaag()
+  });
+  save();closeModal('klant');toast('Klant opgeslagen');
+  renderKlanten();renderDashboard();updateSidebar();
+}
+
+function saveTransactie(){
+  var bedrag=Number(document.getElementById('t-bedrag').value);
+  if(!bedrag){alert('Vul een bedrag in');return}
+  DATA.transacties.push({
+    id:uid(),
+    datum:document.getElementById('t-datum').value,
+    bedrag,
+    type:document.getElementById('t-type').value,
+    cat:document.getElementById('t-cat').value,
+    klant:document.getElementById('t-klant').value,
+    omschrijving:document.getElementById('t-omschrijving').value,
+    notitie:document.getElementById('t-notitie').value
+  });
+  save();closeModal('transactie');toast('Transactie opgeslagen');
+  document.getElementById('t-bedrag').value='';
+  document.getElementById('t-omschrijving').value='';
+  document.getElementById('t-notitie').value='';
+  document.getElementById('t-klant').value='';
+  renderFinancien();renderDashboard();
+}
+
+function toggleKlantVeld(){
+  var cat=document.getElementById('t-cat').value;
+  var toon=['Website bouw','Hosting MRR','SEO pakket','Aanbetaling 50%','Restbetaling 50%','Domein','Hosting klant'];
+  document.getElementById('t-klant-row').style.display=toon.includes(cat)?'block':'none';
+}
+
+function vulKlantDropdown(){
+  var sel=document.getElementById('t-klant');
+  if(!sel)return;
+  var current=sel.value;
+  sel.innerHTML='<option value="">— Geen klant koppelen —</option>';
+  DATA.klanten.forEach(k=>{
+    var o=document.createElement('option');
+    o.value=k.bedrijf;o.textContent=k.bedrijf+' ('+k.branche+')';
+    if(k.bedrijf==current)o.selected=true;
+    sel.appendChild(o);
+  });
+  // also add leads as options
+  DATA.leads.forEach(l=>{
+    if(l.bedrijf&&!DATA.klanten.find(k=>k.bedrijf==l.bedrijf)){
+      var o=document.createElement('option');
+      o.value=l.bedrijf;o.textContent=l.bedrijf+' (lead)';
+      sel.appendChild(o);
+    }
+  });
+}
+
+function saveTaak(){
+  var taak=document.getElementById('ta-taak').value.trim();
+  if(!taak){alert('Vul een taak in');return}
+  DATA.taken.push({
+    id:uid(),taak,
+    wanneer:document.getElementById('ta-wanneer').value,
+    prio:document.getElementById('ta-prio').value,
+    gedaan:false,datum:vandaag()
+  });
+  save();closeModal('taak');toast('Taak toegevoegd');
+  document.getElementById('ta-taak').value='';
+  renderPlanning();
+}
+
+function saveBel(){
+  var bedrijf=document.getElementById('b-bedrijf').value.trim();
+  if(!bedrijf){alert('Vul bedrijfsnaam in');return}
+  DATA.bellen.push({
+    id:uid(),bedrijf,
+    resultaat:document.getElementById('b-resultaat').value,
+    notitie:document.getElementById('b-notitie').value,
+    datum:vandaag()
+  });
+  save();closeModal('bel');toast('Bel geregistreerd');
+  document.getElementById('b-bedrijf').value='';
+  document.getElementById('b-notitie').value='';
+  renderPlanning();
+}
+
+function saveDoc(){
+  var titel=document.getElementById('d-titel').value.trim();
+  if(!titel){alert('Vul een titel in');return}
+  DATA.docs.push({
+    id:uid(),titel,
+    cat:document.getElementById('d-cat').value,
+    inhoud:document.getElementById('d-inhoud').value,
+    datum:vandaag()
+  });
+  save();closeModal('doc');toast('Document opgeslagen');
+  document.getElementById('d-titel').value='';
+  document.getElementById('d-inhoud').value='';
+  renderDocs();
+}
+
+function toggleTaak(id){
+  var t=DATA.taken.find(x=>x.id==id);
+  if(t){t.gedaan=!t.gedaan;save();renderPlanning();renderDashboard()}
+}
+
+function deleteLead(id){if(confirm('Verwijderen?')){DATA.leads=DATA.leads.filter(x=>x.id!=id);save();renderPipeline();renderLeadsLijst();renderDashboard()}}
+function deleteKlant(id){if(confirm('Verwijderen?')){DATA.klanten=DATA.klanten.filter(x=>x.id!=id);save();renderKlanten();renderDashboard();updateSidebar()}}
+function deleteTrans(id){if(confirm('Verwijderen?')){DATA.transacties=DATA.transacties.filter(x=>x.id!=id);save();renderFinancien()}}
+function deleteDoc(id){if(confirm('Verwijderen?')){DATA.docs=DATA.docs.filter(x=>x.id!=id);save();renderDocs()}}
+
+function updateLeadStatus(id,status){
+  var l=DATA.leads.find(x=>x.id==id);
+  if(l){l.status=status;save();renderDashboard()}
+}
+
+// RENDER FUNCTIONS
+function statusBadge(s){
+  var map={'Nieuw':'badge-gray','Contact':'badge-blue','Mockup':'badge-amber','Call':'badge-amber','Gewonnen':'badge-green','Verloren':'badge-red','Live':'badge-green','In bouw':'badge-amber','Revisie':'badge-blue'};
+  return'<span class="badge '+(map[s]||'badge-gray')+'">'+s+'</span>';
+}
+
+function renderDashboard(){
+  document.getElementById('dash-date').textContent=new Date().toLocaleDateString('nl-NL',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  var leads=DATA.leads;
+  var klanten=DATA.klanten;
+  var trans=DATA.transacties;
+  var maand=new Date().toISOString().slice(0,7);
+  var omzetMaand=trans.filter(t=>t.datum&&t.datum.slice(0,7)==maand&&t.type=='Inkomst').reduce((a,b)=>a+b.bedrag,0);
+  var kostenMaand=trans.filter(t=>t.datum&&t.datum.slice(0,7)==maand&&t.type=='Uitgave').reduce((a,b)=>a+b.bedrag,0);
+  var mrr=klanten.reduce((a,b)=>a+b.mrr,0);
+  var gewonnen=leads.filter(l=>l.status=='Gewonnen').length;
+  document.getElementById('dash-metrics').innerHTML='<div class="metric"><div class="metric-val">'+formatEur(omzetMaand)+'</div><div class="metric-lbl">Omzet deze maand</div></div><div class="metric"><div class="metric-val">'+formatEur(mrr)+'</div><div class="metric-lbl">MRR</div></div><div class="metric"><div class="metric-val">'+leads.length+'</div><div class="metric-lbl">Totaal leads</div></div><div class="metric"><div class="metric-val">'+klanten.length+'</div><div class="metric-lbl">Actieve klanten</div></div>';
+
+  var pipe=['Nieuw','Contact','Mockup','Call'];
+  var pipeHtml=pipe.map(s=>{
+    var count=leads.filter(l=>l.status==s).length;
+    var val=leads.filter(l=>l.status==s).reduce((a,b)=>a+b.waarde,0);
+    return'<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);font-size:13px"><span>'+s+'</span><span><b style="color:var(--white)">'+count+'</b> <span style="color:var(--gray)">'+formatEur(val)+'</span></span></div>';
+  }).join('');
+  document.getElementById('dash-pipeline').innerHTML=pipeHtml||'<div class="empty"><div class="empty-text">Geen leads</div></div>';
+
+  var recent=[...leads].sort((a,b)=>b.datum>a.datum?1:-1).slice(0,5);
+  document.getElementById('dash-activiteit').innerHTML=recent.length?recent.map(l=>'<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);font-size:13px"><span style="color:var(--white)">'+(l.bedrijf||l.naam)+'</span>'+statusBadge(l.status)+'</div>').join(''):'<div class="empty"><div class="empty-text">Geen activiteit</div></div>';
+
+  var doelOmzet=5000;
+  var pct=Math.min(100,Math.round((omzetMaand/doelOmzet)*100));
+  document.getElementById('dash-omzet-maand').innerHTML='<div style="font-size:28px;font-weight:800;color:var(--gold);margin-bottom:6px">'+formatEur(omzetMaand)+'</div><div style="font-size:13px;color:var(--gray);margin-bottom:8px">van '+formatEur(doelOmzet)+' weekdoel</div><div class="progress"><div class="progress-fill" style="width:'+pct+'%"></div></div><div style="font-size:12px;color:var(--gray);margin-top:6px">'+pct+'% behaald</div>';
+
+  var takenVandaag=DATA.taken.filter(t=>t.wanneer=='Vandaag'&&!t.gedaan).length;
+  var takenGedaan=DATA.taken.filter(t=>t.gedaan).length;
+  var belVandaag=DATA.bellen.filter(b=>b.datum==vandaag()).length;
+  document.getElementById('dash-weekdoel').innerHTML='<div class="grid3" style="gap:10px"><div class="metric" style="padding:12px"><div class="metric-val">'+takenVandaag+'</div><div class="metric-lbl">Open taken</div></div><div class="metric" style="padding:12px"><div class="metric-val">'+belVandaag+'</div><div class="metric-lbl">Gebeld vandaag</div></div><div class="metric" style="padding:12px"><div class="metric-val">'+gewonnen+'</div><div class="metric-lbl">Deals gesloten</div></div></div>';
+}
+
+function renderPipeline(){
+  var statussen=['Nieuw','Contact','Mockup','Call'];
+  document.getElementById('pipeline-board').innerHTML=statussen.map(s=>{
+    var items=DATA.leads.filter(l=>l.status==s);
+    var cards=items.length?items.map(l=>'<div class="pipe-card" onclick="updateLeadStatus(\''+l.id+'\',prompt(\'Nieuwe status\',\''+l.status+'\'))"><div class="pipe-card-name">'+(l.bedrijf||l.naam)+'</div><div class="pipe-card-meta">'+l.branche+' · '+l.bron+'</div><div class="pipe-card-val">'+formatEur(l.waarde)+'</div></div>').join(''):'<div style="text-align:center;padding:16px;font-size:12px;color:var(--gray)">Leeg</div>';
+    return'<div class="pipe-col"><div class="pipe-col-header"><span>'+s+'</span><span class="pipe-count">'+items.length+'</span></div>'+cards+'</div>';
+  }).join('');
+}
+
+function renderLeadsLijst(){
+  var html=DATA.leads.map(l=>'<tr><td>'+l.naam+'</td><td>'+l.bedrijf+'</td><td>'+l.branche+'</td><td>'+statusBadge(l.status)+'</td><td style="color:var(--gold)">'+formatEur(l.waarde)+'</td><td>'+formatDatum(l.datum)+'</td><td><button class="btn btn-red btn-sm" onclick="deleteLead(\''+l.id+'\')">×</button></td></tr>').join('');
+  document.getElementById('leads-tbody').innerHTML=html||'<tr><td colspan="7" class="empty">Nog geen leads</td></tr>';
+}
+
+function renderKlanten(){
+  var mrr=DATA.klanten.reduce((a,b)=>a+b.mrr,0);
+  var live=DATA.klanten.filter(k=>k.status=='Live').length;
+  var reviews=DATA.klanten.filter(k=>k.review=='Ja').length;
+  document.getElementById('klant-metrics').innerHTML='<div class="metric"><div class="metric-val">'+DATA.klanten.length+'</div><div class="metric-lbl">Totaal klanten</div></div><div class="metric"><div class="metric-val">'+formatEur(mrr)+'</div><div class="metric-lbl">MRR</div></div><div class="metric"><div class="metric-val">'+live+'</div><div class="metric-lbl">Sites live</div></div><div class="metric"><div class="metric-val">'+reviews+'</div><div class="metric-lbl">Reviews</div></div>';
+  var html=DATA.klanten.map(k=>'<tr><td style="font-weight:600">'+k.bedrijf+'</td><td>'+k.branche+'</td><td>'+k.pakket+'</td><td style="color:var(--gold)">'+formatEur(k.mrr)+'/mnd</td><td>'+statusBadge(k.status)+'</td><td>'+formatDatum(k.datum)+'</td><td>'+(k.review=='Ja'?'<span class="badge badge-green">Ja</span>':'<span class="badge badge-gray">Nee</span>')+'</td><td><button class="btn btn-red btn-sm" onclick="deleteKlant(\''+k.id+'\')">×</button></td></tr>').join('');
+  document.getElementById('klanten-tbody').innerHTML=html||'<tr><td colspan="8" class="empty">Nog geen klanten</td></tr>';
+}
+
+function renderFinancien(){
+  var maand=new Date().toISOString().slice(0,7);
+  var inkomst=DATA.transacties.filter(t=>t.type=='Inkomst').reduce((a,b)=>a+b.bedrag,0);
+  var uitgave=DATA.transacties.filter(t=>t.type=='Uitgave').reduce((a,b)=>a+b.bedrag,0);
+  var inMaand=DATA.transacties.filter(t=>t.datum&&t.datum.slice(0,7)==maand&&t.type=='Inkomst').reduce((a,b)=>a+b.bedrag,0);
+  var uitMaand=DATA.transacties.filter(t=>t.datum&&t.datum.slice(0,7)==maand&&t.type=='Uitgave').reduce((a,b)=>a+b.bedrag,0);
+  document.getElementById('fin-metrics').innerHTML='<div class="metric"><div class="metric-val" style="color:var(--green)">'+formatEur(inkomst)+'</div><div class="metric-lbl">Totale omzet</div></div><div class="metric"><div class="metric-val" style="color:var(--red)">'+formatEur(uitgave)+'</div><div class="metric-lbl">Totale kosten</div></div><div class="metric"><div class="metric-val" style="color:var(--gold)">'+formatEur(inkomst-uitgave)+'</div><div class="metric-lbl">Nettowinst</div></div><div class="metric"><div class="metric-val">'+formatEur(inMaand-uitMaand)+'</div><div class="metric-lbl">Winst deze maand</div></div>';
+
+  var cats={};
+  DATA.transacties.filter(t=>t.type=='Uitgave').forEach(t=>{cats[t.cat]=(cats[t.cat]||0)+t.bedrag});
+  var kostenHtml=Object.entries(cats).map(([k,v])=>'<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px"><span>'+k+'</span><span style="color:var(--red)">'+formatEur(v)+'</span></div>').join('');
+  document.getElementById('kosten-breakdown').innerHTML=kostenHtml||'<div class="empty"><div class="empty-text">Geen kosten</div></div>';
+
+  var maanden={};
+  DATA.transacties.filter(t=>t.type=='Inkomst').forEach(t=>{var m=t.datum?t.datum.slice(0,7):'?';maanden[m]=(maanden[m]||0)+t.bedrag});
+  var omzetHtml=Object.entries(maanden).sort().map(([m,v])=>{
+    var pct=Math.round((v/5000)*100);
+    return'<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px"><span>'+m+'</span><span style="color:var(--gold);font-weight:600">'+formatEur(v)+'</span></div><div class="progress"><div class="progress-fill" style="width:'+Math.min(100,pct)+'%"></div></div></div>';
+  }).join('');
+  document.getElementById('omzet-chart').innerHTML=omzetHtml||'<div class="empty"><div class="empty-text">Geen transacties</div></div>';
+
+  // Ad spend per maand
+  var adsMaanden={};
+  DATA.transacties.filter(t=>t.cat=='Meta Ads'&&t.type=='Uitgave').forEach(t=>{var m=t.datum?t.datum.slice(0,7):'?';adsMaanden[m]=(adsMaanden[m]||0)+t.bedrag});
+  var totalAds=DATA.transacties.filter(t=>t.cat=='Meta Ads'&&t.type=='Uitgave').reduce((a,b)=>a+b.bedrag,0);
+  var adsHtml='<div style="font-size:22px;font-weight:800;color:var(--red);margin-bottom:8px">'+formatEur(totalAds)+'</div>';
+  adsHtml+=Object.entries(adsMaanden).sort().map(([m,v])=>'<div style="display:flex;justify-content:space-between;font-size:13px;padding:4px 0;border-bottom:1px solid var(--border)"><span>'+m+'</span><span style="color:var(--red)">'+formatEur(v)+'</span></div>').join('');
+  document.getElementById('ads-spend').innerHTML=adsHtml||'<div class="empty"><div class="empty-text">Geen ad spend</div></div>';
+
+  // Domein & hosting kosten
+  var domKosten=DATA.transacties.filter(t=>['Domein','Hosting klant'].includes(t.cat)&&t.type=='Uitgave');
+  var domHtml=domKosten.map(t=>'<div style="display:flex;justify-content:space-between;font-size:13px;padding:5px 0;border-bottom:1px solid var(--border)"><div><div>'+t.omschrijving+'</div>'+(t.klant?'<div style="font-size:11px;color:var(--gold)">'+t.klant+'</div>':'')+'</div><span style="color:var(--red);flex-shrink:0;margin-left:8px">'+formatEur(t.bedrag)+'</span></div>').join('');
+  document.getElementById('domein-kosten').innerHTML=domHtml||'<div class="empty"><div class="empty-text">Geen domein/hosting kosten</div></div>';
+
+  // Kosten per klant
+  var klantKosten={};
+  DATA.transacties.filter(t=>t.klant&&t.type=='Uitgave').forEach(t=>{klantKosten[t.klant]=(klantKosten[t.klant]||0)+t.bedrag});
+  var klantOmzet={};
+  DATA.transacties.filter(t=>t.klant&&t.type=='Inkomst').forEach(t=>{klantOmzet[t.klant]=(klantOmzet[t.klant]||0)+t.bedrag});
+  var allKlanten=[...new Set([...Object.keys(klantKosten),...Object.keys(klantOmzet)])];
+  var kpkHtml=allKlanten.map(k=>'<div style="padding:6px 0;border-bottom:1px solid var(--border)"><div style="font-size:13px;font-weight:600;color:var(--white);margin-bottom:2px">'+k+'</div><div style="display:flex;gap:12px;font-size:12px"><span style="color:var(--green)">In: '+formatEur(klantOmzet[k]||0)+'</span><span style="color:var(--red)">Uit: '+formatEur(klantKosten[k]||0)+'</span><span style="color:var(--gold)">Winst: '+formatEur((klantOmzet[k]||0)-(klantKosten[k]||0))+'</span></div></div>').join('');
+  document.getElementById('kosten-per-klant').innerHTML=kpkHtml||'<div class="empty"><div class="empty-text">Koppel klanten aan transacties</div></div>';
+
+  var html=DATA.transacties.sort((a,b)=>b.datum>a.datum?1:-1).map(t=>'<tr><td>'+formatDatum(t.datum)+'</td><td><div style="font-size:13px">'+t.omschrijving+'</div>'+(t.notitie?'<div style="font-size:11px;color:var(--gray)">'+t.notitie+'</div>':'')+'</td><td style="font-size:12px;color:var(--gold)">'+(t.klant||'—')+'</td><td>'+t.cat+'</td><td>'+(t.type=='Inkomst'?'<span class="badge badge-green">Inkomst</span>':'<span class="badge badge-red">Uitgave</span>')+'</td><td style="color:'+(t.type=='Inkomst'?'var(--green)':'var(--red)')+'">'+formatEur(t.bedrag)+'</td><td><button class="btn btn-red btn-sm" onclick="deleteTrans(\''+t.id+'\')">×</button></td></tr>').join('');
+  document.getElementById('trans-tbody').innerHTML=html||'<tr><td colspan="7" class="empty">Geen transacties</td></tr>';
+}
+
+function renderPlanning(){
+  var vandaagStr=vandaag();
+  var tv=DATA.taken.filter(t=>t.wanneer=='Vandaag');
+  var tw=DATA.taken.filter(t=>t.wanneer=='Deze week');
+  function taakHtml(t){return'<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)"><input type="checkbox"'+(t.gedaan?' checked':'')+' onchange="toggleTaak(\''+t.id+'\')"><span style="flex:1;font-size:13px;color:'+(t.gedaan?'var(--gray)':'var(--white)')+(t.gedaan?';text-decoration:line-through':'')+'">'+t.taak+'</span><span class="badge '+(t.prio=='Hoog'?'badge-red':t.prio=='Normaal'?'badge-amber':'badge-gray')+'">'+t.prio+'</span></div>';}
+  document.getElementById('taken-vandaag').innerHTML=tv.length?tv.map(taakHtml).join(''):'<div class="empty"><div class="empty-text">Geen taken voor vandaag</div></div>';
+  document.getElementById('taken-week').innerHTML=tw.length?tw.map(taakHtml).join(''):'<div class="empty"><div class="empty-text">Geen taken deze week</div></div>';
+
+  var belVandaag=DATA.bellen.filter(b=>b.datum==vandaagStr);
+  var belHtml=belVandaag.map(b=>'<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);font-size:13px"><span style="color:var(--white)">'+b.bedrijf+'</span><span class="badge '+(b.resultaat=='Deal gesloten'?'badge-green':b.resultaat=='Call gepland'||b.resultaat=='Mockup sturen'?'badge-amber':'badge-gray')+'">'+b.resultaat+'</span></div>').join('');
+  document.getElementById('bel-log').innerHTML=belHtml||'<div class="empty"><div class="empty-text">Nog geen belpogingen vandaag</div></div>';
+
+  var gewonnen=DATA.leads.filter(l=>l.status=='Gewonnen').length;
+  var belTotal=DATA.bellen.filter(b=>b.datum==vandaagStr).length;
+  var dmTotal=DATA.bellen.filter(b=>b.datum==vandaagStr&&b.resultaat!='').length;
+  document.getElementById('weekdoel-tracker').innerHTML='<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px"><span>Deals gesloten</span><span style="color:var(--gold);font-weight:600">'+gewonnen+' / 11</span></div><div class="progress"><div class="progress-fill" style="width:'+Math.min(100,Math.round((gewonnen/11)*100))+'%"></div></div></div><div class="grid3" style="gap:8px;margin-top:12px"><div class="metric" style="padding:10px"><div class="metric-val">'+belTotal+'</div><div class="metric-lbl">Gebeld vandaag</div></div><div class="metric" style="padding:10px"><div class="metric-val">'+DATA.leads.filter(l=>l.status=='Mockup'||l.status=='Call').length+'</div><div class="metric-lbl">Warme leads</div></div><div class="metric" style="padding:10px"><div class="metric-val">'+DATA.klanten.filter(k=>k.status=='Live').length+'</div><div class="metric-lbl">Sites live</div></div></div>';
+}
+
+function renderDocs(){
+  document.getElementById('docs-grid').innerHTML=DATA.docs.map(d=>'<div class="card card-gold" style="cursor:pointer" onclick="viewDoc(\''+d.id+'\')"><div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:8px"><span class="badge badge-amber">'+d.cat+'</span><button class="btn btn-red btn-sm" onclick="event.stopPropagation();deleteDoc(\''+d.id+'\')">×</button></div><div style="font-size:14px;font-weight:700;color:var(--white);margin-bottom:6px">'+d.titel+'</div><div style="font-size:12px;color:var(--gray);white-space:pre-line;max-height:80px;overflow:hidden">'+d.inhoud.slice(0,120)+(d.inhoud.length>120?'...':'')+'</div><div style="font-size:11px;color:var(--gray);margin-top:10px">'+formatDatum(d.datum)+'</div></div>').join('')||'<div class="empty"><div class="empty-text">Nog geen documenten</div></div>';
+}
+
+function viewDoc(id){
+  var d=DATA.docs.find(x=>x.id==id);
+  if(!d)return;
+  alert(d.titel+'\n\n'+d.inhoud);
+}
+
+function updateSidebar(){
+  var mrr=DATA.klanten.reduce((a,b)=>a+b.mrr,0);
+  document.getElementById('sidebar-mrr').textContent='MRR: '+formatEur(mrr);
+  document.getElementById('sidebar-klanten').textContent=DATA.klanten.length+' actieve klanten';
+}
+
+function render(page){
+  if(page==='dashboard')renderDashboard();
+  if(page==='leads'){renderPipeline();renderLeadsLijst()}
+  if(page==='klanten')renderKlanten();
+  if(page==='financien')renderFinancien();
+  if(page==='planning')renderPlanning();
+  if(page==='docs')renderDocs();
+}
+
+// PASSWORD
+var PW='daanendaanshop123';
+function checkAuth(){return sessionStorage.getItem('veltro_auth')==='1'}
+function login(){
+  var val=document.getElementById('pw-input').value;
+  if(val===PW){
+    sessionStorage.setItem('veltro_auth','1');
+    document.getElementById('pw-screen').style.display='none';
+    document.getElementById('app-wrap').style.display='flex';
+    initApp();
+  } else {
+    var err=document.getElementById('pw-error');
+    err.style.display='block';
+    document.getElementById('pw-input').value='';
+    document.getElementById('pw-input').focus();
+    setTimeout(function(){err.style.display='none'},2500);
+  }
+}
+function logout(){sessionStorage.removeItem('veltro_auth');location.reload()}
+document.getElementById('pw-input').addEventListener('keydown',function(e){if(e.key==='Enter')login()});
+function initApp(){
+  document.getElementById('dash-date').textContent=new Date().toLocaleDateString('nl-NL',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  renderDashboard();
+  updateSidebar();
+}
+// INIT
+if(checkAuth()){
+  document.getElementById('pw-screen').style.display='none';
+  document.getElementById('app-wrap').style.display='flex';
+  initApp();
+}
+</script>
+</body>
+</html>
